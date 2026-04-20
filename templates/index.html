@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Engine | Interactive Dashboard</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --success: #10b981;
+            --bg: #0f172a;
+            --text: #f8fafc;
+            --card-bg: rgba(30, 41, 59, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 2rem;
+            max-width: 800px;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .container.shift {
+            transform: translateX(-200px);
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 4rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeInScale 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        p {
+            font-size: 1.25rem;
+            color: #94a3b8;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        .badge-container {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(99, 102, 241, 0.1);
+            color: #818cf8;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .badge.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.5);
+            background: #4f46e5;
+        }
+
+        .btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+        }
+
+        .btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Sidebar Dashboard */
+        .dashboard-panel {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+            padding: 3rem 2rem;
+            transition: right 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .dashboard-panel.open {
+            right: 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* Interaction Panel */
+        .interaction-area {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(99, 102, 241, 0.05);
+            border-radius: 16px;
+            border: 1px dashed rgba(99, 102, 241, 0.3);
+        }
+
+        .counter-display {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 1rem 0;
+            color: #818cf8;
+        }
+
+        /* Abstract shapes */
+        .shape {
+            position: absolute;
+            filter: blur(80px);
+            z-index: 0;
+            border-radius: 50%;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(99, 102, 241, 0.2);
+            top: -100px;
+            right: -100px;
+        }
+
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(168, 85, 247, 0.2);
+            bottom: -50px;
+            left: -50px;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        #log-area {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: #10b981;
+            background: #000;
+            padding: 1rem;
+            border-radius: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+
+    <div class="container" id="main-content">
+        <div class="glass-card">
+            <div class="badge-container">
+                <span class="badge">Deployment Successful</span>
+                <span class="badge success">Live & Secure</span>
+            </div>
+            <h1>Antigravity Engine</h1>
+            <p>Your Google App Engine environment is now fully interactive. Experience real-time data fetching and seamless backend synchronization.</p>
+            
+            <div class="btn-group">
+                <button onclick="toggleDashboard()" class="btn">Open Dashboard</button>
+                <button onclick="incrementCounter()" class="btn secondary">Click Me: <span id="btn-count">0</span></button>
+            </div>
+
+            <div class="interaction-area">
+                <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">Interactive Counter</p>
+                <div class="counter-display" id="main-counter">0</div>
+                <button onclick="pingServer()" class="btn" style="padding: 0.5rem 1.5rem; font-size: 0.9rem;">Ping Backend</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-panel" id="dashboard">
+        <h2 style="margin-bottom: 1rem;">Server Metrics</h2>
+        
+        <div class="stat-card">
+            <div class="stat-label">Project ID</div>
+            <div class="stat-value" id="project-id">Loading...</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Service / Version</div>
+            <div class="stat-value" id="service-info">Loading...</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Runtime Environment</div>
+            <div class="stat-value" id="runtime-info">Loading...</div>
+        </div>
+
+        <div style="margin-top: auto;">
+            <div class="stat-label">Action Log</div>
+            <div id="log-area">> Waiting for input...</div>
+            <button onclick="toggleDashboard()" class="btn secondary" style="width: 100%; margin-top: 1rem;">Close Dashboard</button>
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+
+        function toggleDashboard() {
+            const dashboard = document.getElementById('dashboard');
+            const mainContent = document.getElementById('main-content');
+            dashboard.classList.toggle('open');
+            mainContent.classList.toggle('shift');
+            
+            if (dashboard.classList.contains('open')) {
+                fetchStatus();
+                addLog('Opening dashboard...');
+            }
+        }
+
+        function incrementCounter() {
+            count++;
+            document.getElementById('main-counter').innerText = count;
+            document.getElementById('btn-count').innerText = count;
+            addLog(`Counter incremented to ${count}`);
+        }
+
+        async function fetchStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                document.getElementById('project-id').innerText = data.project_id;
+                document.getElementById('service-info').innerText = `${data.service} / ${data.version}`;
+                document.getElementById('runtime-info').innerText = data.runtime;
+                addLog('Fetched server status successfully');
+            } catch (error) {
+                addLog('Error fetching status: ' + error.message);
+            }
+        }
+
+        async function pingServer() {
+            addLog('Pinging server...');
+            try {
+                const response = await fetch('/api/action', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'ping', count: count })
+                });
+                const data = await response.json();
+                addLog(data.message);
+            } catch (error) {
+                addLog('Ping failed: ' + error.message);
+            }
+        }
+
+        function addLog(msg) {
+            const logArea = document.getElementById('log-area');
+            const time = new Date().toLocaleTimeString();
+            logArea.innerHTML += `<div>[${time}] ${msg}</div>`;
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+    </script>
+</body>
+</html>
